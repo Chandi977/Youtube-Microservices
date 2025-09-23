@@ -7,6 +7,9 @@ services:
       - "8001:8001"
     networks:
       - my-network
+    env_file:
+      - ./user-service/.env
+    restart: unless-stopped
 
   video-service:
     build: ./video-service
@@ -14,6 +17,12 @@ services:
       - "8002:8002"
     networks:
       - my-network
+    env_file:
+      - ./video-service/.env
+    depends_on:
+      - user-service
+    restart: unless-stopped
+
   like-service:
     build: ./like-service
     ports:
@@ -22,6 +31,10 @@ services:
       - ./like-service/.env
     networks:
       - my-network
+    depends_on:
+      - video-service
+      - user-service
+    restart: unless-stopped
 
   comment-service:
     build: ./comment-service
@@ -29,6 +42,12 @@ services:
       - "8004:8004"
     networks:
       - my-network
+    env_file:
+      - ./comment-service/.env
+    depends_on:
+      - video-service
+      - user-service
+    restart: unless-stopped
 
   subscription-service:
     build: ./subscription-service
@@ -36,12 +55,22 @@ services:
       - "8005:8005"
     networks:
       - my-network
+    env_file:
+      - ./subscription-service/.env
+    depends_on:
+      - user-service
+    restart: unless-stopped
+
   user-utility-service:
     build: ./user-utilityService
     ports:
       - "8006:8006"
     networks:
       - my-network
+    env_file:
+      - ./user-utilityService/.env
+    restart: unless-stopped
+
 networks:
   my-network:
     driver: bridge
